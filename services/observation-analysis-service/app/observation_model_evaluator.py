@@ -1,14 +1,13 @@
 from pathlib import Path
-import pandas as pd
 import matplotlib.pyplot as plt
 from app.observation_model_loader import ObservationModelLoader
 from app.observation_text_analyzer import  ObservationTextAnalyzer
 from sklearn.metrics import confusion_matrix
-
+from app.observation_data_preparation import load_test_dataset
 
 class ObservationModelEvaluator:
-    def __init__(self, csv_path):
-        self.data = pd.read_csv(csv_path)
+    def __init__(self):
+        self.data = load_test_dataset()
 
 
     def analyze_csv(self):
@@ -65,7 +64,6 @@ class ObservationModelEvaluator:
 
 
 if __name__ == "__main__":
-    csv_path = (Path(__file__).parent.parent/"data"/"hopepet_synthetic_dataset.csv")
-    evaluator = ObservationModelEvaluator(csv_path)
+    evaluator = ObservationModelEvaluator()
     evaluator.analyze_csv()
     evaluator.draw_confusion_matrix()

@@ -393,3 +393,15 @@ def prepare_training_data(number_of_merges):
         "test_label_ids": test_label_ids,
     }
     return data_dictionary
+
+
+
+def load_test_dataset():
+    source_dataset = load_source_dataset()
+
+    unused_train_df, temp_df = train_test_split(source_dataset, test_size=0.30, random_state=42,)
+    unused_train_df, test_df = train_test_split(temp_df, test_size=0.50, random_state=42,)
+
+    return test_df
+
+
