@@ -5,6 +5,7 @@ from app.observation_model_loader import ObservationModelLoader
 from app.observation_text_analyzer import  ObservationTextAnalyzer
 from sklearn.metrics import confusion_matrix
 
+
 class ObservationModelEvaluator:
     def __init__(self, csv_path):
         self.data = pd.read_csv(csv_path)
@@ -38,7 +39,9 @@ class ObservationModelEvaluator:
 
         labels = ["NO_ALERT", "VET_ALERT"]
         matrix = confusion_matrix(actual_labels, predicted_labels, labels=labels)
-
+        total = matrix.sum()
+        accuracy = matrix.trace() / total * 100 if total else 0
+        print(f"Accuracy: {accuracy: .2f}%")
 
         fig, ax = plt.subplots()
         ax.imshow(matrix, cmap="Blues")
@@ -48,9 +51,13 @@ class ObservationModelEvaluator:
         ax.set_xlabel("Predicted label")
         ax.set_ylabel("Actual label")
 
+        total = matrix.sum()
         for row in range(2):
             for column in range(2):
-                ax.text(column, row, matrix[row, column], ha="center", va="center")
+                percentage =(
+                    matrix[row, column] / total * 100 if total else 0
+                )
+                ax.text(column, row, f"{matrix[row, column]}\n{percentage:.1f}%", ha="center", va="center")
 
         plt.tight_layout()
         plt.show()

@@ -1,6 +1,6 @@
 from pathlib import Path
 import pandas as pd
-
+from sklearn.model_selection import train_test_split
 
 def preprocess_text(text):
     text = text.replace("İ", "i")
@@ -298,8 +298,7 @@ def convert_training_texts_to_padded_token_ids(training_texts, learned_merges, t
 
 
 
-def load_training_texts_and_labels():
-    source_dataset = load_source_dataset()
+def load_training_texts_and_labels(source_dataset):
     text_column_name = "user_question"
     label_column_name = "urgency_level"
 
@@ -356,12 +355,29 @@ def convert_training_labels_to_ids(training_labels, label_to_id_dictionary):
 
 
 def prepare_training_data(number_of_merges):
-    training_texts, training_labels = load_training_texts_and_labels()
+    source_dataset = load_source_dataset()
+
+    train_df, temp_df = train_test_split(source_dataset,
+                                         test_size=0.30,
+                                         random_state=42,)
+    validation_df, test_df = train_test_split(temp_df,
+                                              test_size=0.50,
+                                              random_state=42,)
+
+    training_texts, training_labels = load_training_texts_and_labels(train_df)
+    validation_texts, validation_labels = load_training_texts_and_labels(validation_df)
+    test_texts, test_labels = load_training_texts_and_labels(test_df)
+
     learned_merges, token_to_id = build_bpe_tokenizer(training_texts, number_of_merges)
     maximum_text_length = find_maximum_encoded_text_length(training_texts, learned_merges, token_to_id)
     training_texts_as_padded_token_ids = convert_training_texts_to_padded_token_ids(training_texts, learned_merges, token_to_id, maximum_text_length)
     label_to_id_dictionary = build_label_to_id_dictionary(training_labels)
     training_label_ids = convert_training_labels_to_ids(training_labels, label_to_id_dictionary)
+
+    validation_texts_as_padded_token_ids = convert_training_texts_to_padded_token_ids(validation_texts, learned_merges, token_to_id, maximum_text_length)
+    validation_label_ids = convert_training_labels_to_ids(validation_labels, label_to_id_dictionary)
+    test_texts_as_padded_token_ids = convert_training_texts_to_padded_token_ids(test_texts, learned_merges, token_to_id, maximum_text_length)
+    test_label_ids = convert_training_labels_to_ids(test_labels, label_to_id_dictionary)
 
     data_dictionary = {
         "training_texts_as_padded_token_ids": training_texts_as_padded_token_ids,
@@ -369,6 +385,11 @@ def prepare_training_data(number_of_merges):
         "learned_merges": learned_merges,
         "token_to_id": token_to_id,
         "label_to_id_dictionary": label_to_id_dictionary,
-        "maximum_text_length": maximum_text_length
+        "maximum_text_length": maximum_text_length,
+
+        "validation_texts_as_padded_token_ids": validation_texts_as_padded_token_ids,
+        "validation_label_ids": validation_label_ids,
+        "test_texts_as_padded_token_ids": test_texts_as_padded_token_ids,
+        "test_label_ids": test_label_ids,
     }
     return data_dictionary
