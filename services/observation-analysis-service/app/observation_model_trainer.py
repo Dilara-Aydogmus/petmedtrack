@@ -22,6 +22,7 @@ class ObservationModelTrainer:
         self.model = None
 
         self.training_losses = []
+        self.training_accuracies = []
         self.validation_losses = []
         self.validation_accuracies = []
         self.data_dictionary = None
@@ -53,11 +54,14 @@ class ObservationModelTrainer:
         optimizer = torch.optim.Adam(self.model.parameters(), lr=self.learning_rate)
 
         self.training_losses = []
+        self.training_accuracies = []
         self.model.train()
 
         for epoch in range(self.number_of_epochs):
             self.model.train()
             total_loss = 0.0
+            training_correct = 0
+            training_total = 0
             number_of_batches = len(training_data_loader)
 
             for batch_token_ids, batch_label_ids in training_data_loader:
