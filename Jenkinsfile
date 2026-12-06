@@ -16,6 +16,10 @@ pipeline {
         stage('Build') {
             steps {
                 powershell '''
+                    $env:JAVA_HOME = 'C:\Users\dilar\.jdks\openjdk-21.0.2'
+                    $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+                    java -version
+                    mvn -version
                     mvn -B clean package
 
                     if ($LASTEXITCODE -ne 0) {
