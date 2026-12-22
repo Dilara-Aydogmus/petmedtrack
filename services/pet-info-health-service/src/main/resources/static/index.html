@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
@@ -19,10 +19,10 @@
 
         <nav class="navigation" aria-label="Ana menü">
             <a class="nav-item active" href="#dashboard"><span class="nav-icon">&#x2302;</span> Genel Bakış</a>
-            <a class="nav-item" href="#pets"><span class="nav-icon">♧</span> Dostlarım</a>
+            <a class="nav-item" href="#pets-view"><span class="nav-icon">♧</span> Dostlarım</a>
             <a class="nav-item" href="#treatments"><span class="nav-icon">✔</span> Tedaviler</a>
-            <a class="nav-item" href="#medications"><span class="nav-icon">◈</span> İlaçlar</a>
-            <a class="nav-item" href="#owners"><span class="nav-icon">♧</span> Sahipler</a>
+            <a class="nav-item" href="#medications-view"><span class="nav-icon">◈</span> İlaçlar</a>
+            <a class="nav-item" href="#owners-view"><span class="nav-icon">♧</span> Sahipler</a>
         </nav>
 
         <div class="sidebar-note">
@@ -53,7 +53,6 @@
                 <h1>Hoş geldin, <span id="current-user-welcome">Kullanıcı</span> <span>✦</span></h1>
                 <p class="intro">Bugün kliniğindeki minik dostların için güzel bir gün.</p>
             </div>
-            <button id="open-owner-form" class="primary-button">+ Yeni sahip ekle</button>
         </section>
 
         <section class="stats-grid" aria-label="Özet bilgiler">
@@ -72,8 +71,8 @@
                     </div>
                 </div>
                 <form id="owner-search-form" class="search-form">
-                    <input id="owner-search-name" placeholder="Ad veya soyad">
-                    <select id="owner-search-active">
+                    <input id="owner-search-name" placeholder="Ad veya soyad" aria-label="Sahip ad veya soyadi">
+                    <select id="owner-search-active" aria-label="Sahip durumu">
                         <option value="">Tum sahipler</option>
                         <option value="true">Aktif sahipler</option>
                         <option value="false">Pasif sahipler</option>
@@ -92,8 +91,8 @@
                     </div>
                 </div>
                 <form id="pet-search-form" class="search-form">
-                    <input id="pet-search-name" placeholder="Hayvan adi">
-                    <input id="pet-search-species" placeholder="Tur">
+                    <input id="pet-search-name" placeholder="Hayvan adi" aria-label="Hayvan adi">
+                    <input id="pet-search-species" placeholder="Tur" aria-label="Hayvan turu">
                     <button type="submit" class="primary-button">Ara</button>
                 </form>
                 <p id="pet-search-message"></p>
@@ -103,7 +102,7 @@
 
         <section class="content-grid">
             <article class="panel treatments-panel" id="treatments">
-                <div class="panel-heading"><div><p class="eyebrow">TAKİP LİSTESİ</p><h2>Son tedaviler</h2></div><a href="#all-treatments">Tümünü gör <span>→</span></a></div>
+                <div class="panel-heading"><div><p class="eyebrow">TAKİP LİSTESİ</p><h2>Son tedaviler</h2></div><a href="#treatments">Tümünü gör <span>→</span></a></div>
                 <div class="table-wrap"><table><thead><tr><th>Hasta</th><th>İlaç</th><th>Doz / Sıklık</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id ="treatments-body">
                     <tr><td><div class="patient"><span class="patient-avatar peach">M</span><div><strong>Maya</strong><small>Kedi · Tekir</small></div></div></td><td>Amoksisilin</td><td>2 ml · Günde 2</td><td><span class="status active-status">Aktif</span></td></tr>
                     <tr><td><div class="patient"><span class="patient-avatar lavender">B</span><div><strong>Boncuk</strong><small>Köpek · Pomeranian</small></div></div></td><td>Vitamin B12</td><td>1 tablet · Günde 1</td><td><span class="status soon-status">Yaklaşıyor</span></td></tr>
@@ -140,14 +139,14 @@
                     </div>
                 </div>
                 <form id="observation-analysis-form">
-                    <select id="observation-pet-id" required>
+                    <select id="observation-pet-id" required aria-label="Gozlem icin hayvan sec">
                         <option value="">Hayvanını seç</option>
                     </select>
                     <textarea
                         id="observation-analysis-text"
                         maxlength="2000"
                         placeholder="Bugün hayvanının sağlığında veya davranışlarında ne fark ettin?"
-                        required></textarea>
+                        required aria-label="Gunluk gozlem aciklamasi"></textarea>
                     <button type="submit" class="primary-button">Günlük gözlem ekle</button>
                     <p class="analysis-disclaimer">Gözlem kaydedilir ve ön değerlendirme için analiz edilir. Sonuç veteriner hekim görüşünün yerini tutmaz.</p>
                     <p id="observation-analysis-message" role="status" aria-live="polite"></p>
@@ -172,57 +171,22 @@
             <div class="table-wrap"><table><thead><tr><th>İlaç adı</th><th>Eklenme tarihi</th><th>İşlem</th></tr></thead><tbody id="medications-body"></tbody></table></div>
         </section>
 
-        <section class="panel" id="owner-form">
-            <h2>Yeni sahip ekle</h2>
-
-            <form id="create-owner-form">
-                <input id="first-name" placeholder="Ad" required>
-                <input id="last-name" placeholder="Soyad" required>
-                <input id="email" type="email" placeholder="E-posta" required>
-                <input id="phone-number" placeholder="Telefon" required>
-                <select id="owner-clinic-id" required>
-                    <option value="">Klinik seçin</option>
-                </select>
-
-                <button type="submit" class="primary-button">
-                    Sahibi kaydet
-                </button>
-            </form>
-
-            <p id="owner-message"></p>
-        </section>
-
-        <section class="panel" id="veterinarian-form">
-            <h2>Yeni veteriner ekle</h2>
-            <form id="create-veterinarian-form">
-                <input id="veterinarian-first-name" placeholder="Ad" required>
-                <input id="veterinarian-last-name" placeholder="Soyad" required>
-                <input id="veterinarian-email" type="email" placeholder="E-posta" required>
-                <input id="veterinarian-phone-number" placeholder="Telefon" required>
-                <select id="veterinarian-clinic-id" required>
-                    <option value="">Klinik seçin</option>
-                </select>
-                <button type="submit" class="primary-button">Veterineri kaydet</button>
-            </form>
-            <p id="veterinarian-message"></p>
-        </section>
-
-        <section class="panel" id="pet-form">
+<section class="panel" id="pet-form">
             <h2>Yeni hayvan ekle</h2>
 
             <form id="create-pet-form">
-                <input id="pet-name" placeholder="Hayvan adı" required>
-                <input id="species" placeholder="Tür" required>
-                <input id="breed" placeholder="Irk">
-                <input id="age-years" type="number" min="0" placeholder="Yaş (yıl)">
-                <input id="age-months" type="number" min="0" max="11" placeholder="Yaş (ay)">
-                <input id="weight" type="number" min="0" step="0.01" placeholder="Kilo (kg)">
-                <input id="height" type="number" min="0" step="0.01" placeholder="Boy (cm)">
+                <input id="pet-name" placeholder="Hayvan adı" required aria-label="Hayvan adi">
+                <input id="species" placeholder="Tür" required aria-label="Hayvan turu">
+                <input id="breed" placeholder="Irk" aria-label="Hayvan irki">
+                <input id="age-years" type="number" min="0" placeholder="Yaş (yıl)" aria-label="Yas (yil)">
+                <input id="age-months" type="number" min="0" max="11" placeholder="Yaş (ay)" aria-label="Yas (ay)">
+                <input id="weight" type="number" min="0" step="0.01" placeholder="Kilo (kg)" aria-label="Kilo (kg)">
+                <input id="height" type="number" min="0" step="0.01" placeholder="Boy (cm)" aria-label="Boy (cm)">
                 <label class="checkbox-field">
                     <input id="neutered" type="checkbox">
                     Kısırlaştırıldı
                 </label>
-                <select id="owner-id" required>
+                <select id="owner-id" required hidden aria-label="Hayvan sahibi">
                     <option value="">Sahip seçin</option>
                 </select>
 
@@ -243,7 +207,7 @@
                         id="medication-name"
                         placeholder="İlaç adı"
                         required
-                >
+                 aria-label="Ilac adi">
 
                 <button type="submit" class="primary-button">
                     İlacı kaydet
@@ -258,13 +222,13 @@
             <h2>Yeni tedavi ekle</h2>
 
             <form id="create-treatment-form">
-                <input id="treatment-pet-id" type="number" placeholder="Hayvan ID" required>
-                <input id="treatment-disease-ids" placeholder="Hastalık ID'leri: 1,2" required>
-                <input id="treatment-medication-id" type="number" placeholder="İlaç ID" required>
-                <input id="dosage" placeholder="Doz" required>
-                <input id="frequency" placeholder="Sıklık" required>
-                <input id="start-date" type="date" required>
-                <input id="end-date" type="date">
+                <input id="treatment-pet-id" type="number" placeholder="Hayvan ID" required aria-label="Tedavi hayvan ID">
+                <input id="treatment-disease-ids" placeholder="Hastalık ID'leri: 1,2" required aria-label="Tedavi hastalik IDleri">
+                <input id="treatment-medication-id" type="number" placeholder="İlaç ID" required aria-label="Tedavi ilac ID">
+                <input id="dosage" placeholder="Doz" required aria-label="Doz">
+                <input id="frequency" placeholder="Sıklık" required aria-label="Siklik">
+                <input id="start-date" type="date" required aria-label="Tedavi baslangic tarihi">
+                <input id="end-date" type="date" aria-label="Tedavi bitis tarihi">
 
                 <button type="submit" class="primary-button">
                     Tedaviyi kaydet
@@ -277,7 +241,7 @@
         <section class="panel" id="disease-form">
             <h2>Yeni hastalik ekle</h2>
             <form id="create-disease-form">
-                <input id="disease-name" placeholder="Hastalik adi" required>
+                <input id="disease-name" placeholder="Hastalik adi" required aria-label="Hastalik adi">
                 <button type="submit" class="primary-button">Hastaligi kaydet</button>
             </form>
             <p id="disease-message"></p>
@@ -287,20 +251,20 @@
             <span id="new-treatment-plan"></span>
             <h2>Yeni tedavi plani ekle</h2>
             <form id="create-treatment-plan-form">
-                <input id="plan-pet-id" type="number" placeholder="Hayvan ID" required>
-                <input id="plan-disease-ids" placeholder="Hastalik ID'leri: 1,2" required>
+                <input id="plan-pet-id" type="number" placeholder="Hayvan ID" required aria-label="Plan hayvan ID">
+                <input id="plan-disease-ids" placeholder="Hastalik ID'leri: 1,2" required aria-label="Plan hastalik IDleri">
                 <div id="plan-medications">
                     <div class="treatment-medication-row">
-                        <input class="plan-medication-id" type="number" placeholder="Ilac ID" required>
-                        <input class="plan-dosage" placeholder="Doz" required>
-                        <input class="plan-frequency" placeholder="Siklik" required>
+                        <input class="plan-medication-id" type="number" placeholder="Ilac ID" required aria-label="Plan ilac ID">
+                        <input class="plan-dosage" placeholder="Doz" required aria-label="Plan doz">
+                        <input class="plan-frequency" placeholder="Siklik" required aria-label="Plan siklik">
                     </div>
                 </div>
                 <button id="add-plan-medication" type="button" class="secondary-button">+ Ilac ekle</button>
-                <input id="plan-start-date" type="date" required>
-                <input id="plan-end-date" type="date">
+                <input id="plan-start-date" type="date" required aria-label="Plan baslangic tarihi">
+                <input id="plan-end-date" type="date" aria-label="Plan bitis tarihi">
                 <label for="plan-next-checkup">Sonraki kontrol zamanı</label>
-                <input id="plan-next-checkup" type="datetime-local">
+                <input id="plan-next-checkup" type="datetime-local" aria-label="Sonraki kontrol zamani">
                 <button type="submit" class="primary-button">Tedavi planini kaydet</button>
             </form>
             <p id="treatment-plan-message"></p>
@@ -310,15 +274,15 @@
             <span id="edit-treatment-anchor"></span>
             <h2>Tedaviyi düzenle</h2>
             <form id="update-treatment-form">
-                <input id="edit-treatment-id" type="hidden">
-                <input id="edit-treatment-pet-id" type="number" placeholder="Hayvan ID" required>
-                <input id="edit-treatment-disease-ids" placeholder="Hastalık ID'leri: 1,2">
+                <input id="edit-treatment-id" type="hidden" aria-label="Duzenlenecek tedavi ID">
+                <input id="edit-treatment-pet-id" type="number" placeholder="Hayvan ID" required aria-label="Duzenlenecek tedavinin hayvan IDsi">
+                <input id="edit-treatment-disease-ids" placeholder="Hastalık ID'leri: 1,2" aria-label="Duzenlenecek tedavinin hastalik IDleri">
                 <div id="edit-treatment-medications"></div>
                 <button id="add-edit-treatment-medication" type="button" class="secondary-button">+ İlaç ekle</button>
-                <input id="edit-treatment-start-date" type="date" required>
-                <input id="edit-treatment-end-date" type="date">
+                <input id="edit-treatment-start-date" type="date" required aria-label="Tedavi baslangic tarihi">
+                <input id="edit-treatment-end-date" type="date" aria-label="Tedavi bitis tarihi">
                 <label for="edit-treatment-next-checkup">Sonraki kontrol zamanı</label>
-                <input id="edit-treatment-next-checkup" type="datetime-local">
+                <input id="edit-treatment-next-checkup" type="datetime-local" aria-label="Sonraki kontrol zamani">
                 <div class="form-actions">
                     <button type="submit" class="primary-button">Tedaviyi güncelle</button>
                     <button id="cancel-treatment-edit" type="button" class="secondary-button">Vazgeç</button>

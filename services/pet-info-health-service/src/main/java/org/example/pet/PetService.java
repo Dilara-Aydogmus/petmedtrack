@@ -59,8 +59,20 @@ public class PetService {
             @CacheEvict(value = "pets", allEntries = true),
             @CacheEvict(value = "petsByOwner", allEntries = true)
     })
+
     public Pet create(CreatePetRequest request){
-        Owner owner = ownerService.findById(request.getOwnerId());
+        User currentOwner = currentUserService.getCurrentUser();
+        Owner owner;
+
+        if ("USER".equalsIgnoreCase(currentOwner.getRole())){
+            owner = currentUserService.getCurrentOwner();
+        }
+        else{
+            if(request.getOwnerId() == null){
+                throw new IllegalArgumentException("Sahip seçilmelidir.");
+            }
+            owner = ownerService.findById(request.getOwnerId());
+        }
         Pet pet = new Pet(
                 request.getName(),
                 request.getSpecies(),

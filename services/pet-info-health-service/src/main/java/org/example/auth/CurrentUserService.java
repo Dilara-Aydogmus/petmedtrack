@@ -10,49 +10,44 @@ import org.example.owner.Owner;
 
 @Service
 public class CurrentUserService {
-    private final UserService userService;
-    public CurrentUserService(UserService userService){
-        this.userService = userService;
+    private final AuthService authService;
+
+    public CurrentUserService(AuthService authService) {
+        this.authService = authService;
     }
 
-    public User getCurrentUser(){
+    public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         String username = authentication.getName();
-        User user = userService.findByUsername(username);
-        if(user == null){
+        User user = authService.findByUsername(username);
+        if (user == null) {
             throw new ResourceNotFoundException("Current user not found");
         }
         return user;
     }
 
-    public Clinic getCurrentClinic(){
+    public Clinic getCurrentClinic() {
         User user = getCurrentUser();
         Clinic clinic = user.getClinic();
-        if(clinic == null){
+        if (clinic == null) {
             throw new IllegalArgumentException("User is not connected to a clinic");
         }
         return clinic;
-        }
+    }
 
 
-    public Long getCurrentClinicId(){
+    public Long getCurrentClinicId() {
         Clinic clinic = getCurrentClinic();
         return clinic.getId();
     }
 
-    public Owner getCurrentOwner(){
-        User user = getCurrentUser();
-        String userRole = user.getRole();
-        boolean isNormalUser = "USER".equalsIgnoreCase(userRole);
-        if(!isNormalUser){
-            throw new IllegalArgumentException("Only normal users can access an owner");
+    public Owner getCurrentOwner() {
+        User currentUser = getCurrentUser();
+        if (currentUser instanceof Owner){
+            Owner currentOwner = (Owner) currentUser;
+            return currentOwner;
         }
-        Owner owner = user.getOwner();
-
-        if(owner == null){
-            throw new IllegalArgumentException("Current user is not connected to an owner");
-        }
-        return owner;
+        throw new IllegalArgumentException("Giriş yapan hesap Owner değil");
     }
 }

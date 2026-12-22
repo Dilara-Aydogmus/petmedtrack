@@ -1,28 +1,26 @@
 package org.example.owner;
+
+import org.example.auth.CurrentUserService;
 import org.example.auth.User;
+import org.example.clinic.Clinic;
+import org.example.clinic.ClinicService;
 import org.example.common.ResourceNotFoundException;
+import org.example.notification.EmailProducer;
 import org.example.owner.dto.CreateOwnerRequest;
-import org.example.treatment.Treatment;
-import org.springframework.cache.annotation.Caching;
-import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
-
+import org.example.owner.specification.OwnerActiveSpecification;
+import org.example.owner.specification.OwnerClinicSpecification;
+import org.example.owner.specification.OwnerNameSpecification;
 import org.example.pet.Pet;
 import org.example.pet.PetRepository;
 import org.example.treatment.TreatmentRepository;
-import org.springframework.transaction.annotation.Transactional;
-import org.example.notification.EmailMessage;
-import org.example.notification.EmailProducer;
 import org.springframework.cache.annotation.CacheEvict;
-import org.example.owner.specification.OwnerActiveSpecification;
-import org.example.owner.specification.OwnerNameSpecification;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.jpa.domain.Specification;
-import org.example.clinic.Clinic;
-import org.example.clinic.ClinicService;
-import org.example.auth.CurrentUserService;
-import org.example.owner.specification.OwnerClinicSpecification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class OwnerService {
@@ -75,63 +73,6 @@ public class OwnerService {
 
         return owner;
     }
-
-    @CacheEvict(value = "owners", allEntries = true)
-    public Owner create(CreateOwnerRequest request){
-        if (ownerRepository.existsByEmail(request.getEmail())){
-            throw new IllegalArgumentException("Email already exists");
-        }
-        if (ownerRepository.existsByPhoneNumber(request.getPhoneNumber())){
-            throw new IllegalArgumentException("Phone number already exists");
-        }
-        Long currentClinicId = currentUserService.getCurrentClinicId();
-        if(!currentClinicId.equals(request.getClinicId())){
-            throw new IllegalArgumentException("You connot create an owner for another clinic");
-        }
-        Clinic clinic = clinicService.findById(currentClinicId);
-        Owner owner = new Owner(
-                request.getFirstName(),
-                request.getLastName(),
-                request.getEmail(),
-                request.getPhoneNumber(),
-                clinic
-        );
-
-        Owner savedOwner = save(owner);
-
-        EmailMessage emailMessage = new EmailMessage(savedOwner.getEmail(),"PetMedTrack'e hoş geldiniz",
-                "Merhaba" + savedOwner.getFirstName() + ",\n\n"
-                + "PetMedTrack hesabınız başarıyla oluşturuldu. \n\n"
-                + "Detayları görmek için sisteme giriş yapın.\n"
-                + "PetMedTrack Ekibi");
-        emailProducer.sendEmail(emailMessage);
-        return savedOwner;
-
-
-    }
-
-    public Owner createForUserRegistration(CreateOwnerRequest request, Clinic clinic){
-        if(ownerRepository.existsByEmail(request.getEmail())){
-            throw new IllegalArgumentException("Email already exists");
-        }
-        if(ownerRepository.existsByPhoneNumber(request.getPhoneNumber())){
-            throw new IllegalArgumentException("Phone number already exists");
-        }
-        Owner owner = new Owner(request.getFirstName(),
-                                request.getLastName(),
-                                request.getEmail(),
-                                request.getPhoneNumber(),
-                                clinic);
-        Owner savedOwner = ownerRepository.save(owner);
-        EmailMessage emailMessage = new EmailMessage(
-                savedOwner.getEmail(), "PetMedTrack'e hoşgeldiniz",
-                "Merhaba" + savedOwner.getFirstName() + ",\n\nPetMedTrack hesabınız başarıyla oluşturuldu."
-        );
-
-        emailProducer.sendEmail(emailMessage);
-        return savedOwner;
-    }
-
 
 
     @CacheEvict(value = "owners", allEntries = true)

@@ -30,17 +30,6 @@ public class VeterinarianController {
         return veterinarianService.findByClinicId(clinicId);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Veterinarian createVeterinarian(@Valid @RequestBody CreateVeterinarianRequest request){
-        return veterinarianService.create(
-                request.getFirstName(),
-                request.getLastName(),
-                request.getEmail(),
-                request.getPhoneNumber(),
-                request.getClinicId()
-        );
-    }
 
     @PutMapping("/{id}")
     public Veterinarian updateVeterinarian(@PathVariable Long id, @Valid @RequestBody CreateVeterinarianRequest request){

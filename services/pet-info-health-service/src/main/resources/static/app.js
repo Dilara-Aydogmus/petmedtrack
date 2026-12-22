@@ -1,4 +1,4 @@
-﻿let auth = sessionStorage.getItem("petmedtrack-auth");
+let auth = sessionStorage.getItem("petmedtrack-auth");
 let currentUser = null;
 let formHandlersAttached = false;
 let dashboardData = {
@@ -281,7 +281,7 @@ const pageDefinitions = {
     },
     owners: {
         label: "Sahipler",
-        selectors: ["#owners-view", "#owner-form", "#clinic-form"]
+        selectors: ["#owners-view", "#clinic-form"]
     }
 };
 
@@ -298,7 +298,6 @@ function pageNameFromHash(hash) {
         "new-treatment-plan": "treatments",
         "all-treatments": "treatments",
         "edit-treatment-anchor": "treatments",
-        "owner-form": "owners"
     };
     return targetToPage[value] || "dashboard";
 }
@@ -383,8 +382,15 @@ function fillOwnerSelect(owners) {
         return;
     }
 
+    const role = String(currentUser?.role || "")
+        .trim()
+        .toUpperCase()
+        .replace(/^ROLE_/, "");
+    const isUser = role === "USER";
     const selectedOwnerId = select.value;
     select.innerHTML = '<option value="">Sahip seçin</option>';
+    select.hidden = isUser;
+    select.required = !isUser;
 
     owners.forEach(owner => {
         const option = document.createElement("option");
@@ -393,7 +399,10 @@ function fillOwnerSelect(owners) {
         select.appendChild(option);
     });
 
-    if (selectedOwnerId) {
+    if (isUser && owners.length > 0) {
+        // USER /api/owners yanıtı yalnızca oturum sahibinin kaydını içerir.
+        select.value = owners[0].id;
+    } else if (selectedOwnerId) {
         select.value = selectedOwnerId;
     }
 }
@@ -405,7 +414,9 @@ function fillObservationPetSelect(pets) {
     }
 
     const selectedPetId = select.value;
-    select.innerHTML = '<option value="">Hayvanını seç</option>';
+    select.innerHTML = pets.length > 0
+        ? '<option value="">Hayvanını seç</option>'
+        : '<option value="">Henüz kayıtlı hayvan yok</option>';
 
     pets.forEach(pet => {
         const option = document.createElement("option");
@@ -485,15 +496,13 @@ function applyRoleBasedInterface() {
         .trim()
         .toUpperCase()
         .replace(/^ROLE_/, "");
-    const canManage = role === "VET" || role === "ADMIN";
+    const canManage = role === "VET";
     const vetOnlyElements = [
         'a.nav-item[href="#owners"]',
         "#owner-search-panel",
         "#pet-search-panel",
         "#owners-view",
         ".stat-card.plum-card",
-        "#veterinarian-form",
-        "#pet-form",
         "#medication-form",
         "#treatment-form",
         "#disease-form",
@@ -507,19 +516,6 @@ function applyRoleBasedInterface() {
             if (canManage) {
                 element.style.removeProperty("display");
             } else {
-                element.style.setProperty("display", "none", "important");
-            }
-        });
-    });
-
-    const adminOnlyElements = ["#open-owner-form", "#owner-form"];
-    adminOnlyElements.forEach(selector => {
-        document.querySelectorAll(selector).forEach(element => {
-            if (role === "ADMIN") {
-                element.classList.remove("role-hidden");
-                element.style.removeProperty("display");
-            } else {
-                element.classList.add("role-hidden");
                 element.style.setProperty("display", "none", "important");
             }
         });
@@ -629,7 +625,7 @@ function renderCalendar(treatments) {
 }
 
 function renderManagementTables(owners, pets, medications, clinics, veterinarians) {
-    const canManage = currentUser?.role === "VET" || currentUser?.role === "ADMIN";
+    const canManage = currentUser?.role === "VET";
     const ownersBody = document.getElementById("owners-body");
     if (ownersBody) {
         ownersBody.innerHTML = owners.map(owner => `
@@ -842,11 +838,23 @@ async function loadDashboard() {
         .trim()
         .toUpperCase()
         .replace(/^ROLE_/, "");
-    const canLoadClinicData = role === "VET" || role === "ADMIN";
+    const canLoadClinicData = role === "VET";
 
-    const [owners, pets, medications, treatments] = await Promise.all([
+    let pets;
+    try {
+        pets = await request("/api/pets");
+    } catch (error) {
+        const petSelect = document.getElementById("observation-pet-id");
+        if (petSelect) {
+            petSelect.innerHTML = `<option value="">Hayvanlar yüklenemedi: ${escapeHtml(error.message)}</option>`;
+        }
+        throw error;
+    }
+    dashboardData.pets = pets;
+    fillObservationPetSelect(pets);
+
+    const [owners, medications, treatments] = await Promise.all([
         request("/api/owners"),
-        request("/api/pets"),
         request("/api/medications"),
         request("/api/treatments")
     ]);
@@ -902,7 +910,7 @@ async function loadDashboard() {
             : medications.map(item => `${item.dosage} · ${item.frequency}`).join(", ");
 
         const row = document.createElement("tr");
-        const treatmentActions = currentUser?.role === "VET" || currentUser?.role === "ADMIN"
+        const treatmentActions = currentUser?.role === "VET"
             ? `${actionButton("edit-treatment", treatment.id, "Düzenle")}
                 ${isActive ? actionButton("complete-treatment", treatment.id, "Bitir") : actionButton("reactivate-treatment", treatment.id, "Aktifleştir")}
                 ${actionButton("cancel-treatment", treatment.id, "İptal")}
@@ -926,7 +934,7 @@ async function loadDashboard() {
     });
 }
 
-async function submitForm(form, url, data, messageId) {
+async function submitForm(form, url, data, messageId, successMessage = "Başarıyla kaydedildi.") {
     const message = document.getElementById(messageId);
 
     try {
@@ -935,11 +943,18 @@ async function submitForm(form, url, data, messageId) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
         });
-        message.textContent = "Başarıyla kaydedildi.";
-        form.reset();
-        await loadDashboard();
     } catch (error) {
         message.textContent = error.message;
+        return;
+    }
+
+    form.reset();
+    message.textContent = successMessage;
+
+    try {
+        await loadDashboard();
+    } catch (error) {
+        console.error("Kayıt yenilendi ancak liste güncellenemedi:", error);
     }
 }
 
@@ -1090,17 +1105,6 @@ function attachFormHandlers() {
         }
     });
 
-    document.getElementById("create-owner-form")?.addEventListener("submit", event => {
-        event.preventDefault();
-        submitForm(event.target, "/api/owners", {
-            firstName: document.getElementById("first-name").value,
-            lastName: document.getElementById("last-name").value,
-            email: document.getElementById("email").value,
-            phoneNumber: document.getElementById("phone-number").value,
-            clinicId: Number(document.getElementById("owner-clinic-id").value)
-        }, "owner-message");
-    });
-
     document.getElementById("create-clinic-form")?.addEventListener("submit", event => {
         event.preventDefault();
         submitForm(event.target, "/api/clinics", {
@@ -1110,22 +1114,19 @@ function attachFormHandlers() {
         }, "clinic-message");
     });
 
-    document.getElementById("create-veterinarian-form")?.addEventListener("submit", event => {
-        event.preventDefault();
-        submitForm(event.target, "/api/veterinarians", {
-            firstName: document.getElementById("veterinarian-first-name").value,
-            lastName: document.getElementById("veterinarian-last-name").value,
-            email: document.getElementById("veterinarian-email").value,
-            phoneNumber: document.getElementById("veterinarian-phone-number").value,
-            clinicId: Number(document.getElementById("veterinarian-clinic-id").value)
-        }, "veterinarian-message");
-    });
-
     document.getElementById("create-pet-form")?.addEventListener("submit", event => {
         event.preventDefault();
-        const ownerId = Number(document.getElementById("owner-id").value);
+        const role = String(currentUser?.role || "")
+            .trim()
+            .toUpperCase()
+            .replace(/^ROLE_/, "");
+        const ownerId = role === "USER"
+            ? Number(dashboardData.owners[0]?.id)
+            : Number(document.getElementById("owner-id").value);
         if (!ownerId) {
-            document.getElementById("pet-message").textContent = "Lütfen bir sahip seçin.";
+            document.getElementById("pet-message").textContent = role === "USER"
+                ? "Hesabınıza bağlı sahip kaydı bulunamadı."
+                : "Lütfen bir sahip seçin.";
             return;
         }
 
@@ -1147,7 +1148,7 @@ function attachFormHandlers() {
                 : null,
             neutered: document.getElementById("neutered").checked,
             ownerId: ownerId
-        }, "pet-message");
+        }, "pet-message", "Hayvan başarıyla kaydedildi.");
     });
 
     document.getElementById("create-medication-form")?.addEventListener("submit", event => {
@@ -1169,9 +1170,9 @@ function attachFormHandlers() {
         const row = document.createElement("div");
         row.className = "treatment-medication-row";
         row.innerHTML = `
-            <input class="plan-medication-id" type="number" placeholder="Ilac ID" required>
-            <input class="plan-dosage" placeholder="Doz" required>
-            <input class="plan-frequency" placeholder="Siklik" required>
+            <input class="plan-medication-id" type="number" placeholder="Ilac ID" required aria-label="Plan ilac ID">
+            <input class="plan-dosage" placeholder="Doz" required aria-label="Plan doz">
+            <input class="plan-frequency" placeholder="Siklik" required aria-label="Plan siklik">
         `;
         container.appendChild(row);
     });
@@ -1336,9 +1337,6 @@ function attachFormHandlers() {
         }
     });
 
-    document.getElementById("open-owner-form")?.addEventListener("click", () => {
-        showPage("owners");
-    });
 }
 
 async function initDashboard() {

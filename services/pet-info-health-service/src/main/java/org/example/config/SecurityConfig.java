@@ -24,23 +24,38 @@ public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter){
                         "/style.css",
                         "/app.js",
                         "/error").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/owners").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/observations/analyze").hasAnyRole("USER", "VET", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/pets/*/observations").hasAnyRole("USER", "VET", "ADMIN")
+
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/owners/search", "/api/pets/search",
-                                "/api/clinics", "/api/clinics/**",
-                                "/api/veterinarians", "/api/veterinarians/**",
-                                "/api/diseases", "/api/diseases/**" ).hasAnyRole("VET", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("USER","VET","ADMIN")
-                        .requestMatchers(HttpMethod.POST,"/api/**").hasAnyRole("VET","ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/**").hasAnyRole("VET","ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/owners/*/activate").hasAnyRole("VET", "ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole("VET", "ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/owners/*/permanent").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/**").hasAnyRole("VET", "ADMIN")
+
+                        .requestMatchers(HttpMethod.GET, "/api/auth/me").hasAnyRole("USER", "VET")
+
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/observations/analyze",
+                                "/api/pets/*/observations",
+                                "/api/pets").hasAnyRole("USER", "VET")
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/owners/search",
+                                "/api/pets/search",
+                                "/api/clinics",
+                                "/api/clinics/**",
+                                "/api/veterinarians",
+                                "/api/veterinarians/**",
+                                "/api/diseases",
+                                "/api/diseases/**").hasRole("VET")
+
+                        .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole("USER", "VET")
+
+                        .requestMatchers(HttpMethod.POST, "/api/**").hasRole("VET")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/**").hasRole("VET")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/**").hasRole("VET")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("VET")
+
                         .anyRequest().authenticated())
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

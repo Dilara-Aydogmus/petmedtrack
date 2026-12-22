@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,13 +37,6 @@ public class OwnerController {
     @GetMapping("/{id}")
     public Owner getOwnerById(@PathVariable Long id){
         Owner owner = ownerService.findById(id);
-        return owner;
-    }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Owner createOwner(@Valid @RequestBody CreateOwnerRequest request){
-        Owner owner = ownerService.create(request);
         return owner;
     }
 

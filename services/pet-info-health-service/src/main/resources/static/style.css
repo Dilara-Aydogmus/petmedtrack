@@ -274,6 +274,10 @@ a { color:inherit; text-decoration:none; }
     outline: none;
 }
 
+#owner-id[hidden] {
+    display: none !important;
+}
+
 #create-pet-form input:focus,
 #create-pet-form select:focus {
     border-color: var(--dusty-pink);

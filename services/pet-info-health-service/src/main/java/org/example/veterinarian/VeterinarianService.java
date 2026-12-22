@@ -38,26 +38,6 @@ public class VeterinarianService {
         return veterinarianRepository.findByClinicId(clinic.getId());
     }
 
-    public Veterinarian create(
-            String firstName,
-            String lastName,
-            String email,
-            String phoneNumber,
-            Long clinicId
-    ) {
-        Clinic clinic = clinicService.findById(clinicId);
-
-        Veterinarian veterinarian = new Veterinarian(
-                firstName,
-                lastName,
-                email,
-                phoneNumber,
-                clinic
-        );
-
-        return veterinarianRepository.save(veterinarian);
-    }
-
     public Veterinarian update(
             Long id,
             String firstName,
