@@ -253,7 +253,7 @@ def pad_token_ids(token_ids, max_length, token_to_id):
 
 def load_source_dataset():
     service_folder = Path(__file__).parent.parent
-    dataset_path = Path(service_folder, "data", "hopepet_synthetic_dataset.csv")
+    dataset_path = Path(service_folder, "data", "hopepet_balanced_synthetic.csv")
 
     if not dataset_path.exists():
         raise FileNotFoundError(f"Training dataset not found: {dataset_path}")
