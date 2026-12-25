@@ -4,11 +4,6 @@ import org.example.treatment.TreatmentStatus;
 
 public class ActiveTreatmentState implements TreatmentState {
     @Override
-    public TreatmentStatus getStatus(){
-        return TreatmentStatus.ACTIVE;
-    }
-
-    @Override
     public void complete(Treatment treatment){
         treatment.setStatus(TreatmentStatus.COMPLETED);
     }

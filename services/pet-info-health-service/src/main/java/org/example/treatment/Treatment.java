@@ -70,9 +70,6 @@ public class Treatment {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    @Transient
-    @JsonIgnore
-    private TreatmentState state = new ActiveTreatmentState();
 
     public Treatment(
             Pet pet,
@@ -88,7 +85,6 @@ public class Treatment {
         this.nextCheckupAt = nextCheckupAt;
         this.createdAt = LocalDateTime.now();
         this.status = TreatmentStatus.ACTIVE;
-        this.state = new ActiveTreatmentState();
     }
 
     public void addMedication(Medication medication, String dosage, String frequency){
@@ -96,24 +92,16 @@ public class Treatment {
         treatmentMedications.add(treatmentMedication);
     }
 
-    @PostLoad
-    private void restoreState(){
-        this.state = TreatmentStateFactory.create(this.status);
-    }
-
     public void complete(){
-        state.complete(this);
-        state = TreatmentStateFactory.create(status);
+        TreatmentStateFactory.create(status).complete(this);
     }
 
     public void cancel(){
-        state.cancel(this);
-        state = TreatmentStateFactory.create(status);
+        TreatmentStateFactory.create(status).cancel(this);
     }
 
     public void reactivate(){
-        state.reactivate(this);
-        state = TreatmentStateFactory.create(status);
+        TreatmentStateFactory.create(status).reactivate(this);
     }
 
     public void scheduleCheckup(LocalDateTime nextCheckupAt){

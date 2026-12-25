@@ -4,11 +4,6 @@ import org.example.treatment.TreatmentStatus;
 
 public class CancelledTreatmentState implements TreatmentState{
     @Override
-    public TreatmentStatus getStatus(){
-        return TreatmentStatus.CANCELLED;
-    }
-
-    @Override
     public void complete(Treatment treatment){
         throw new IllegalStateException("Cancelled treatment cannot be completed");
     }

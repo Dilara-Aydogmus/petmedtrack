@@ -13,7 +13,7 @@ import java.util.Locale;
 public class OwnerSpecification {
     private OwnerSpecification() {
     }
-        public static Specification<Owner> nameContains(final String name){
+    public static Specification<Owner> nameContains(final String name){
             return new Specification<Owner>(){
 
                 @Override
@@ -31,7 +31,7 @@ public class OwnerSpecification {
 
             };
 
-        }
+    }
         public static Specification<Pet> speciesContains(final String species){
         return new Specification<Pet>(){
             @Override
